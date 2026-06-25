@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "notebooklm": {
+      "command": "nlm",
+      "args": ["mcp"]
+    },
+    "google-scholar": {
+      "command": "npx",
+      "args": [
+        "-y", "@smithery/cli@latest", "run",
+        "@JackKuo666/google-scholar-mcp-server",
+        "--client", "claude", "--config", "{}"
+      ]
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv run python scripts/*.py *)",
+      "Bash(pandoc *)"
+    ]
+  }
+}

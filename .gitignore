@@ -1,0 +1,17 @@
+# Credenciales y secretos
+.env
+credentials.json
+token.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Generados por pandoc
+thesis/media/
+thesis/thesis_completa.md
+
+# OS
+.DS_Store
+Thumbs.db

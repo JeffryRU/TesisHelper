@@ -1,1 +1,246 @@
 # TesisHelper
+
+Harness multi-agente para gestión, edición y verificación de tesis académica. Compatible con **Claude Code** y **OpenCode**.
+
+## Arquitectura
+
+```
+Usuario (lenguaje natural)
+  ↓
+Orquestador (Claude Code / OpenCode)
+  ├── doc-agent        — sync Drive ↔ .md, split, merge
+  ├── zotero-agent     — bibliografía, citas, verificación
+  ├── notebooklm-agent — consultas a NotebookLM
+  ├── review-agent     — revisión académica en español
+  └── academic-agent   — búsqueda de papers (Google Scholar, 2020-2026)
+```
+
+El orquestador recibe mensajes en lenguaje natural, identifica la intención y delega al sub-agente correcto. Los sub-agentes no interactúan entre sí directamente — todo pasa por el orquestador.
+
+## Requisitos
+
+| Herramienta | Instalación |
+|---|---|
+| Python ≥ 3.10 | [python.org](https://python.org) |
+| uv | `winget install astral-sh.uv` |
+| pandoc | `winget install pandoc` |
+| Node.js | `winget install OpenJS.NodeJS` |
+| Zotero Desktop | [zotero.org/download](https://www.zotero.org/download/) |
+| Better BibTeX (plugin Zotero) | [retorque.re/zotero-better-bibtex](https://retorque.re/zotero-better-bibtex/) |
+
+## Setup
+
+### 1. Dependencias Python
+
+```bash
+uv sync
+```
+
+### 2. Variables de entorno
+
+```bash
+cp .env.example .env
+```
+
+Editar `.env`:
+
+```
+GDRIVE_FILE_ID=           # ID del .docx en Drive (de la URL: /d/<ID>/)
+GDRIVE_FOLDER_ID=         # Carpeta destino para subir exports
+NOTEBOOKLM_NOTEBOOK_ID=   # de: lm notebook list
+```
+
+### 3. Google Drive API
+
+1. [Google Cloud Console](https://console.cloud.google.com) → crear proyecto
+2. Habilitar **Google Drive API**
+3. Crear credenciales **OAuth 2.0** (tipo: aplicación de escritorio)
+4. Descargar `credentials.json` → raíz del repo
+5. Primera ejecución de `gdrive_sync.py` abrirá el browser para autorizar; genera `token.json` automáticamente
+
+### 4. NotebookLM MCP
+
+```bash
+uv tool install notebooklm-mcp-cli
+lm login          # abre Chrome — autenticar con cuenta Google (solo una vez)
+lm login --check  # verificar
+lm notebook list  # copiar el ID al .env
+```
+
+### 5. Zotero
+
+Abrir Zotero Desktop con el plugin Better BibTeX instalado. Debe estar corriendo cuando se use `zotero-agent`.
+
+### Verificar setup
+
+```bash
+pandoc --version
+uv run python scripts/convert.py --help
+lm login --check
+uv run python scripts/zotero_client.py search "prueba"   # requiere Zotero abierto
+```
+
+---
+
+## Uso
+
+### Con Claude Code
+
+Hablar directamente en lenguaje natural. El orquestador lee `CLAUDE.md` y delega:
+
+```
+"sincroniza la tesis desde Drive"
+→ doc-agent: descarga, convierte, divide en capítulos
+
+"busca papers sobre redes neuronales recurrentes"
+→ academic-agent: Google Scholar filtrado 2020-2026
+
+"revisa el capítulo 2"
+→ review-agent: coherencia, estilo académico, citas pendientes
+
+"exporta la bibliografía y verifica las citas"
+→ zotero-agent: export-bib + verify
+
+"¿qué dice NotebookLM sobre la metodología?"
+→ notebooklm-agent: notebook_query
+```
+
+### Con OpenCode
+
+Mismo lenguaje natural, o invocar sub-agentes directamente con `@`:
+
+```
+@doc-agent sincroniza la tesis
+@academic-agent busca papers sobre transformers para NLP
+@review-agent revisa el capítulo 3
+```
+
+---
+
+## Scripts
+
+Los scripts se usan vía `uv run python scripts/<nombre>.py`. Los sub-agentes los ejecutan automáticamente; también se pueden correr manualmente.
+
+### `convert.py` — Conversión .docx ↔ .md
+
+```bash
+uv run python scripts/convert.py docx-to-md exports/tesis.docx thesis/tesis.md
+uv run python scripts/convert.py md-to-docx thesis/tesis.md exports/tesis.docx
+```
+
+Usa pandoc internamente. La conversión a .md extrae imágenes a `thesis/media/`.
+
+### `split.py` — Divide .md en capítulos
+
+```bash
+# Default: divide en headings H1 ('# Capítulo')
+uv run python scripts/split.py thesis/tesis.md
+
+# Si el doc usa H2 como capítulos:
+uv run python scripts/split.py thesis/tesis.md --level 2
+```
+
+Genera:
+- `thesis/chapters/NN_nombre-capitulo.md` — un archivo por capítulo
+- `thesis/INDEX.md` — tabla de contenidos con links
+
+Cada capítulo tiene links de navegación (`← anterior | INDEX | siguiente →`) al inicio y al final.
+
+### `merge.py` — Une capítulos → .docx
+
+```bash
+uv run python scripts/merge.py
+```
+
+Lee el orden desde `thesis/INDEX.md`, elimina los bloques de navegación, concatena todos los capítulos y exporta `exports/tesis_YYYY-MM-DD.docx` vía pandoc.
+
+### `gdrive_sync.py` — Sync con Google Drive
+
+```bash
+uv run python scripts/gdrive_sync.py download          # descarga .docx desde Drive
+uv run python scripts/gdrive_sync.py upload exports/tesis_2026-06-25.docx
+```
+
+Requiere `credentials.json` y `GDRIVE_FILE_ID` / `GDRIVE_FOLDER_ID` en `.env`.
+
+### `zotero_client.py` — Gestión de bibliografía
+
+```bash
+uv run python scripts/zotero_client.py search "aprendizaje automático"
+uv run python scripts/zotero_client.py export-bib                        # → references/bibliography.bib
+uv run python scripts/zotero_client.py verify --dir thesis/chapters      # citas sin entrada en .bib
+```
+
+Requiere Zotero Desktop corriendo con Better BibTeX instalado.
+
+---
+
+## Flujos típicos
+
+### Sync completo Drive → capítulos .md
+
+```bash
+uv run python scripts/gdrive_sync.py download
+uv run python scripts/convert.py docx-to-md exports/tesis.docx thesis/tesis.md
+uv run python scripts/split.py thesis/tesis.md
+```
+
+### Editar y exportar a Word
+
+```
+1. Editar thesis/chapters/*.md
+2. uv run python scripts/merge.py  →  exports/tesis_FECHA.docx
+3. uv run python scripts/gdrive_sync.py upload exports/tesis_FECHA.docx
+```
+
+### Ciclo bibliográfico
+
+```bash
+uv run python scripts/zotero_client.py search "<tema>"           # encontrar citekey
+# Editar .md: insertar [@citekey] donde corresponda
+uv run python scripts/zotero_client.py export-bib                # actualizar bibliography.bib
+uv run python scripts/zotero_client.py verify --dir thesis/chapters  # confirmar sin faltantes
+```
+
+---
+
+## Estructura del repo
+
+```
+TesisHelper/
+├── CLAUDE.md                   # instrucciones del orquestador (Claude Code)
+├── AGENTS.md                   # instrucciones del orquestador (OpenCode)
+├── opencode.json               # config OpenCode: agentes, MCP, permisos
+├── pyproject.toml              # dependencias Python (uv)
+├── uv.lock                     # lock file
+├── .env.example                # variables de entorno requeridas
+├── CHANGELOG.json              # registro de operaciones por fecha
+├── .claude/
+│   ├── settings.json           # config Claude Code: MCP, permisos
+│   └── agents/                 # instrucciones por sub-agente (Claude Code)
+├── .opencode/
+│   └── agents/                 # instrucciones por sub-agente (OpenCode)
+├── scripts/
+│   ├── convert.py              # .docx ↔ .md vía pandoc
+│   ├── split.py                # .md → capítulos + INDEX.md
+│   ├── merge.py                # capítulos → .md → .docx
+│   ├── gdrive_sync.py          # descarga/sube desde Google Drive
+│   └── zotero_client.py        # busca, exporta y verifica bibliografía Zotero
+├── thesis/
+│   ├── INDEX.md                # tabla de contenidos (generado por split.py)
+│   └── chapters/               # capítulos .md (generados por split.py)
+├── exports/                    # .docx para entrega
+└── references/
+    └── bibliography.bib        # exportado desde Zotero
+```
+
+---
+
+## Convenciones
+
+- **Citas**: formato Pandoc `[@citekey]` o `[@citekey, p. 42]`
+- **Capítulos**: `thesis/chapters/NN_nombre.md` (NN con cero: `01`, `02`...)
+- **Exports**: `exports/tesis_YYYY-MM-DD.docx`
+- **Papers**: años 2020-2026 por defecto; fuera de rango solo si el usuario lo marca como fundamental
+- **Idioma**: español
+- **Credenciales**: `credentials.json`, `token.json`, `.env` — nunca en git (están en `.gitignore`)

@@ -37,6 +37,10 @@
     "academic-agent": {
       "mode": "subagent",
       "prompt": "{file:./.opencode/agents/academic-agent.md}"
+    },
+    "thesis-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/thesis-agent.md}"
     }
   },
   "permission": {

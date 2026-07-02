@@ -18,8 +18,25 @@ Orquestador (tú)
   ├── zotero-agent     — bibliografía y citas
   ├── notebooklm-agent — consultas a NotebookLM
   ├── review-agent     — revisión académica
-  └── academic-agent   — búsqueda de papers (Google Scholar)
+  ├── academic-agent   — búsqueda de papers (Google Scholar)
+  └── thesis-agent     — escribe el documento de la verdad (thesis/thesis.yaml)
 ```
+
+### Documento de la verdad — `thesis/thesis.yaml`
+
+Es el **ancla de hechos** de la tesis (metadatos, objetivos, hipótesis, variables,
+metodología, umbrales, glosario, decisiones y registro de capítulos). NO contiene
+la prosa — esa vive en `thesis/chapters/`. Reglas del orquestador:
+
+1. **Grounding**: antes de delegar cualquier tarea de contenido, lee `thesis/thesis.yaml`
+   (o corre `uv run python scripts/thesis_state.py show`) e **inclúyelo en el prompt del
+   subagente**. Así todos trabajan sobre los mismos hechos y no los reinventan.
+2. **Validación (portero)**: después de que un subagente reporte cambios de contenido,
+   corre `uv run python scripts/thesis_state.py validate`. Si falla (drift entre el
+   ancla y `thesis/chapters/`), NO des la tarea por buena: delega la reconciliación al
+   `thesis-agent`. La validación es del script, no de tu criterio.
+3. **Escritura**: solo el `thesis-agent` modifica `thesis.yaml`. Ningún otro agente
+   (ni tú) lo edita directamente.
 
 ### Tabla de routing
 
@@ -32,6 +49,7 @@ Orquestador (tú)
 | Preguntarle a NotebookLM, consultar documentos del grupo | `notebooklm-agent` |
 | Revisar un capítulo, dar feedback, mejorar redacción | `review-agent` |
 | Buscar papers, artículos académicos, fuentes | `academic-agent` |
+| Actualizar metadatos/objetivos/hipótesis/decisiones/estado de capítulos, reconciliar drift del ancla | `thesis-agent` |
 
 ### Cómo delegar (Claude Code)
 
@@ -54,8 +72,8 @@ Después de cada operación significativa (sync, merge, review, búsqueda acadé
 ```json
 {
   "date": "YYYY-MM-DD",
-  "action": "sync | merge | review | search | bibliography | verify",
-  "agent": "doc-agent | zotero-agent | ...",
+  "action": "sync | merge | review | search | bibliography | verify | anchor",
+  "agent": "doc-agent | zotero-agent | thesis-agent | ...",
   "summary": "Descripción breve de lo que se hizo"
 }
 ```
@@ -159,6 +177,11 @@ uv run python scripts/gdrive_sync.py upload exports/tesis_FECHA.docx
 uv run python scripts/zotero_client.py search "machine learning"
 uv run python scripts/zotero_client.py export-bib
 uv run python scripts/zotero_client.py verify --dir thesis/chapters
+
+# Documento de la verdad (ancla)
+uv run python scripts/thesis_state.py show        # resumen de hechos de la tesis
+uv run python scripts/thesis_state.py validate    # estructura + drift vs chapters/ (exit≠0 si falla)
+uv run python scripts/thesis_state.py bump --summary "..."   # sube version + CHANGELOG (solo thesis-agent)
 ```
 
 ---

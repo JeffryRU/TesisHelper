@@ -1,0 +1,153 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# thesis.yaml — DOCUMENTO DE LA VERDAD de la tesis
+#
+# Guarda METADATOS, DECISIONES e INVARIANTES (no la prosa). La prosa vive en
+# thesis/chapters/*.md; este archivo es el ancla de HECHOS que todos los agentes
+# leen ANTES de trabajar, y contra el que el orquestador valida sus cambios.
+#
+# Escritura: SOLO vía `thesis-agent` usando `scripts/thesis_state.py`.
+# Lectura:   todos los agentes, siempre, antes de actuar.
+# Versionado: campo `version` + entrada en CHANGELOG.json (via `thesis_state.py bump`).
+#             No se hacen copias tesis_v1/v2; git es el historial.
+# ═══════════════════════════════════════════════════════════════════════════
+
+schema_version: 1
+version: 1
+updated: "2026-07-02"
+
+meta:
+  titulo: "Efecto del uso de una aplicación basada en Inteligencia Artificial Generativa en la calidad técnica de los Objetos Virtuales de Aprendizaje para la asignatura de Machine Learning"
+  autor: null                     # TODO: completar
+  universidad: "Universidad Privada Antenor Orrego (UPAO)"
+  ciudad: "Trujillo"
+  anio: 2026
+  asignatura: "Machine Learning"
+  idioma: es
+
+# ── Problema y objetivos (fuente: cap. 10) ──────────────────────────────────
+pregunta_investigacion: >-
+  ¿Cuál es el efecto del uso de una aplicación basada en Inteligencia Artificial
+  Generativa en la calidad técnica de los Objetos Virtuales de Aprendizaje
+  generados para la asignatura de Machine Learning en la UPAO, Trujillo, 2026?
+
+preguntas_especificas:
+  PE1: "¿Cuáles son los estándares y métricas idóneos para evaluar la calidad técnica de los OVAs?"
+  PE2: "¿Cuál es el efecto del uso de la aplicación IAG en la dimensión de usabilidad de los OVAs?"
+  PE3: "¿Cuál es el efecto del uso de la aplicación IAG en la dimensión de funcionalidad de los OVAs?"
+  PE4: "¿Cuál es el efecto del uso de la aplicación IAG en la dimensión de interoperabilidad de los OVAs?"
+
+objetivo_general: >-
+  Determinar el efecto del uso de una aplicación basada en IA Generativa en la
+  calidad técnica de los OVAs generados para la asignatura de Machine Learning
+  en la UPAO, Trujillo, 2026.
+
+objetivos_especificos:
+  OE1: "Identificar, desde la literatura, los estándares y métricas (ISO/IEC 25010) y marcos complementarios (TAM) idóneos para la evaluación técnica de los OVAs."
+  OE2: "Determinar el efecto de la aplicación IAG en la usabilidad de los OVAs."
+  OE3: "Determinar el efecto de la aplicación IAG en la funcionalidad de los OVAs."
+  OE4: "Determinar el efecto de la aplicación IAG en la interoperabilidad de los OVAs."
+
+# ── Hipótesis (fuente: cap. 12) ─────────────────────────────────────────────
+hipotesis:
+  general: >-
+    H₁: El uso de una aplicación basada en IAG permite que los OVAs generados
+    alcancen niveles de calidad técnica significativos, cumpliendo estándares de
+    ingeniería de software (ISO/IEC 25010 y SCORM) y aceptación tecnológica
+    satisfactoria (TAM ≥ 3.5).
+  especificas:
+    H1a: "Nivel de usabilidad 'Excelente' (SUS > 80) y TAM ≥ 3.5 en UP y FUP."
+    H1b: "Adecuación funcional plena: completitud estructural, cumplimiento SCORM y fidelidad conceptual frente a alucinaciones."
+    H1c: "Interoperabilidad funcional total: empaquetado SCORM sincronizando progreso y seguimiento con Canvas LMS."
+
+# ── Variables (fuente: cap. 12, Tabla 1) ────────────────────────────────────
+variables:
+  independiente: "Intervención con IA Generativa (IAG)"
+  dependiente: "Calidad Técnica de los Objetos Virtuales de Aprendizaje"
+  dimensiones: [usabilidad, funcionalidad, interoperabilidad]
+
+# ── Metodología (fuente: cap. 12 matriz de consistencia, cap. 13) ───────────
+metodologia:
+  enfoque: cuantitativo
+  tipo: "aplicada (tecnológica)"
+  nivel: explicativo
+  diseno: "pre-experimental, un solo grupo, post-test únicamente"
+  poblacion: "OVAs generados en el curso de Machine Learning (UPAO)"
+  muestra: "censal — todos los OVAs producidos durante la intervención"
+  # OJO: la unidad de análisis son los OVAs (censal), pero los instrumentos SUS/TAM
+  # los responden estudiantes. Ver `pendientes`.
+  muestra_empirica_estudiantes: 12
+  prueba_estadistica: "prueba t de una muestra (p < 0.05)"
+
+# ── Instrumentos y umbrales (fuente: cap. 12, Tabla 1) ──────────────────────
+instrumentos:
+  I-1: {nombre: "SUS", items: 10, aplica: estudiantes, umbral: "SUS > 80 = Excelente"}
+  I-2: {nombre: "Heurísticas de Nielsen", items: 10, aplica: "expertos UX/UI", umbral: "0 problemas severidad 4"}
+  I-3: {nombre: "Adecuación funcional (ISO/IEC 25010 + LOEI)", items: 9, aplica: "investigadores/docentes", umbral: "9/9"}
+  I-4: {nombre: "Checklist SCORM / Canvas LMS", items: 16, aplica: investigadores, umbral: "16/16"}
+  I-5: {nombre: "TAM", items: 15, aplica: estudiantes, umbral: "media ≥ 3.5 por constructo (UP, FUP, IU)"}
+
+# ── Resultados actuales (fuente: reporte_usabilidad_ml.txt, N=12) ───────────
+resultados_actuales:
+  n: 12
+  descriptivos:
+    SUS:  {media: 70.83, sd: 19.05, min: 45, max: 95}
+    UP:   {media: 4.24, sd: 0.90}
+    FUP:  {media: 4.18, sd: 0.88}
+    IU:   {media: 4.31, sd: 0.87}
+  cronbach: {SUS: 0.82, UP: 0.96, FUP: 0.93, IU: 0.88}
+  prueba_t:
+    SUS: {t: -1.67, p: 0.9381, target: 80, significativo: false}
+    UP:  {t: 2.82, p: 0.0083, target: 3.5, significativo: true}
+    FUP: {t: 2.68, p: 0.0107, target: 3.5, significativo: true}
+    IU:  {t: 3.21, p: 0.0042, target: 3.5, significativo: true}
+
+# ── Glosario / terminología a mantener consistente ──────────────────────────
+# Los agentes deben usar SIEMPRE la forma canónica (izquierda). No renombrar.
+glosario:
+  OVA: "Objeto Virtual de Aprendizaje"
+  IAG: "Inteligencia Artificial Generativa"
+  SUS: "System Usability Scale"
+  TAM: "Technology Acceptance Model"
+  UP: "Utilidad Percibida"
+  FUP: "Facilidad de Uso Percibida"
+  IU: "Impacto en el Aprendizaje / Intención de Uso"
+  SCORM: "Sharable Content Object Reference Model"
+  LMS: "Learning Management System"
+  UPAO: "Universidad Privada Antenor Orrego"
+  "ISO/IEC 25010": "Estándar de calidad de producto de software"
+  "5E": "Modelo instruccional (Engage, Explore, Explain, Elaborate, Evaluate)"
+
+# ── Decisiones firmes del proyecto ──────────────────────────────────────────
+decisiones:
+  - "El origen de la tesis en Drive es Markdown (.md), no Word. No hay conversión docx→md."
+  - "Entregable final en Word vía pandoc (merge.py / convert.py md-to-docx)."
+  - "Papers académicos: 2020–2026 por defecto; fuera de rango solo si es fundamental."
+  - "Citas en formato Pandoc: [@citekey] o [@citekey, p. 42]."
+  - "Idioma de la tesis: español."
+  - "Umbrales de calidad: SUS>80, TAM≥3.5, adecuación funcional 9/9, SCORM 16/16."
+
+# ── Registro de capítulos (drift check contra thesis/chapters/*.md) ─────────
+capitulos:
+  - {n: 1,  archivo: "01_dedicatoria.md",                          estado: final}
+  - {n: 2,  archivo: "02_agradecimiento.md",                       estado: final}
+  - {n: 3,  archivo: "03_resumen.md",                              estado: borrador}
+  - {n: 4,  archivo: "04_abstract.md",                             estado: borrador}
+  - {n: 5,  archivo: "05_presentación.md",                         estado: borrador}
+  - {n: 6,  archivo: "06_índice-de-contenidos.md",                 estado: auto}
+  - {n: 7,  archivo: "07_índice-de-tablas.md",                     estado: auto}
+  - {n: 8,  archivo: "08_índice-de-figuras.md",                    estado: auto}
+  - {n: 9,  archivo: "09_introducción.md",                         estado: borrador}
+  - {n: 10, archivo: "10_planteamiento-del-problema-de-investigación.md", estado: revisado}
+  - {n: 11, archivo: "11_marco-teórico.md",                        estado: borrador}
+  - {n: 12, archivo: "12_hipótesis-y-variables.md",               estado: revisado}
+  - {n: 13, archivo: "13_marco-metodológico.md",                  estado: revisado}
+  - {n: 14, archivo: "14_presentación-de-resultados.md",          estado: en_progreso}
+  - {n: 15, archivo: "15_referencias-bibliográficas.md",          estado: auto}
+  - {n: 16, archivo: "16_anexos.md",                              estado: revisado}
+
+# ── Pendientes / inconsistencias conocidas (a confirmar con el autor) ───────
+pendientes:
+  - "Resumen (cap. 03) contiene texto placeholder ('palabra 1; palabra 2'). Falta redactar."
+  - "Palabras clave sin definir."
+  - "Aclarar unidad de análisis: población/muestra son OVAs (censal), pero SUS/TAM se miden sobre 12 estudiantes."
+  - "SUS no alcanza el umbral (media 70.83 < 80; p=0.94): H1a parcialmente no se cumple. Confirmar interpretación."

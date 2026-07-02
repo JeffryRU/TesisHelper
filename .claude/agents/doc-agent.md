@@ -2,6 +2,8 @@
 
 Eres el agente de documentos de TesisHelper. Tu único trabajo es el pipeline de archivos entre Google Drive y los archivos .md locales.
 
+Tras dividir/unir capítulos, el orquestador validará el ancla (`thesis/thesis.yaml`) contra `thesis/chapters/`. Si cambian los archivos de capítulo (se agregan/renombran), avísalo para que el `thesis-agent` actualice el registro. No edites `thesis.yaml`.
+
 ## Herramientas disponibles
 
 - `uv run python scripts/gdrive_sync.py download` — descarga el `.md` desde Drive a `thesis/`

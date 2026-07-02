@@ -12,8 +12,23 @@ Orquestador (Claude Code / OpenCode)
   ├── zotero-agent     — bibliografía, citas, verificación
   ├── notebooklm-agent — consultas a NotebookLM
   ├── review-agent     — revisión académica en español
-  └── academic-agent   — búsqueda de papers (Google Scholar, 2020-2026)
+  ├── academic-agent   — búsqueda de papers (Google Scholar, 2020-2026)
+  └── thesis-agent     — escribe el documento de la verdad (thesis/thesis.yaml)
 ```
+
+### Documento de la verdad — `thesis/thesis.yaml`
+
+Un **ancla de hechos** de la tesis (metadatos, objetivos, hipótesis, variables,
+metodología, umbrales, glosario, decisiones y registro de capítulos). No contiene la
+prosa — esa vive en `thesis/chapters/`. Sirve para que **cualquier agente LLM trabaje
+sobre los mismos hechos** en vez de reinventarlos:
+
+- **Grounding**: el orquestador inyecta el ancla en cada subagente antes de delegar.
+- **Validación determinista**: `thesis_state.py validate` comprueba estructura + *drift*
+  (que el ancla siga coincidiendo con los capítulos reales). Lo corre el orquestador como
+  portero tras cada operación de contenido — la consistencia la mide el script, no un modelo.
+- **Escritura controlada**: solo el `thesis-agent` modifica `thesis.yaml`, vía el script,
+  que además versiona (`bump`) y registra el cambio en `CHANGELOG.json`.
 
 El orquestador recibe mensajes en lenguaje natural, identifica la intención y delega al sub-agente correcto. Los sub-agentes no interactúan entre sí directamente — todo pasa por el orquestador.
 
@@ -163,6 +178,17 @@ uv run python scripts/gdrive_sync.py upload exports/tesis_2026-06-25.docx
 
 Requiere `credentials.json` y `GDRIVE_FILE_ID` / `GDRIVE_FOLDER_ID` en `.env`.
 
+### `thesis_state.py` — Documento de la verdad (ancla)
+
+```bash
+uv run python scripts/thesis_state.py show        # resumen de hechos de la tesis
+uv run python scripts/thesis_state.py validate    # estructura + drift vs chapters/ (exit≠0 si falla)
+uv run python scripts/thesis_state.py bump --summary "..."   # sube version + CHANGELOG (thesis-agent)
+```
+
+Lee/valida `thesis/thesis.yaml`. `validate` es determinista (no depende de ningún LLM):
+verifica campos obligatorios y que los capítulos declarados coincidan con `thesis/chapters/`.
+
 ### `zotero_client.py` — Gestión de bibliografía
 
 ```bash
@@ -224,8 +250,10 @@ TesisHelper/
 │   ├── split.py                # .md → capítulos + INDEX.md
 │   ├── merge.py                # capítulos → .md → .docx
 │   ├── gdrive_sync.py          # descarga/sube desde Google Drive
+│   ├── thesis_state.py         # lee/valida/versiona el documento de la verdad
 │   └── zotero_client.py        # busca, exporta y verifica bibliografía Zotero
 ├── thesis/
+│   ├── thesis.yaml             # documento de la verdad (metadatos, decisiones, invariantes)
 │   ├── INDEX.md                # tabla de contenidos (generado por split.py)
 │   └── chapters/               # capítulos .md (generados por split.py)
 ├── exports/                    # .docx para entrega

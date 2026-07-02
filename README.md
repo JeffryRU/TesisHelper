@@ -148,6 +148,12 @@ así que solo se convierte en el sentido `.md → .docx` para generar el entrega
 ### `split.py` — Divide .md en capítulos
 
 ```bash
+# Previsualizar los capítulos detectados sin escribir nada:
+uv run python scripts/split.py thesis/tesis.md --dry-run
+
+# Validar que lo detectado coincide con el registro de thesis.yaml (aborta si diverge):
+uv run python scripts/split.py thesis/tesis.md --check-anchor
+
 # Default: divide en headings H1 ('# Capítulo')
 uv run python scripts/split.py thesis/tesis.md
 
@@ -160,6 +166,12 @@ Genera:
 - `thesis/INDEX.md` — tabla de contenidos con links
 
 Cada capítulo tiene links de navegación (`← anterior | INDEX | siguiente →`) al inicio y al final.
+
+**Garantías de exactitud** (para que lo partido sean *realmente* las secciones):
+- Ignora los `#` dentro de bloques de código cercados (``` ``` ```` / `~~~`) — un comentario de shell no se toma por capítulo.
+- Verifica **integridad round-trip**: preámbulo + secciones reconstruyen el original sin perder un carácter (aborta si no).
+- `--dry-run` muestra la lista de títulos + conteo para confirmar antes de escribir.
+- `--check-anchor` cruza el resultado contra `thesis/thesis.yaml` y aborta si el conteo o los nombres divergen.
 
 ### `merge.py` — Une capítulos → .docx
 

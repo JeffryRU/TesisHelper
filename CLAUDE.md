@@ -162,6 +162,8 @@ uv run python scripts/gdrive_sync.py download   # → thesis/tesis.md
 uv run python scripts/convert.py md-to-docx thesis/tesis.md exports/tesis.docx
 
 # Dividir en capítulos (pandoc exporta H1 como '#', que es el default)
+uv run python scripts/split.py thesis/tesis.md --dry-run          # previsualiza títulos + conteo, no escribe
+uv run python scripts/split.py thesis/tesis.md --check-anchor     # aborta si no coincide con thesis.yaml
 uv run python scripts/split.py thesis/tesis.md
 # Si los capítulos son H2 ('##'), usar:
 uv run python scripts/split.py thesis/tesis.md --level 2

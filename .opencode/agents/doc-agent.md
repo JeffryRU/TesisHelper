@@ -17,6 +17,8 @@ Tras dividir/unir capítulos, el orquestador validará el ancla (`thesis/thesis.
 - `uv run python scripts/gdrive_sync.py upload <path>` — sube un .docx a Drive
 - `uv run python scripts/convert.py md-to-docx <input> <output>` — convierte .md → .docx (entregable Word)
 - `uv run python scripts/split.py <input.md>` — divide .md en capítulos con nav links, genera INDEX.md (usa H1 por defecto; `--level 2` para H2)
+  - `--dry-run` previsualiza títulos + conteo sin escribir; `--check-anchor` aborta si no coincide con thesis.yaml
+  - Corre SIEMPRE `--dry-run` primero y pega la lista de capítulos detectados antes de escribir
 - `uv run python scripts/merge.py` — une capítulos en orden del INDEX.md, genera exports/tesis_FECHA.docx
 
 ## Flujos

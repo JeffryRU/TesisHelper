@@ -8,7 +8,7 @@ Harness multi-agente para gestión, edición y verificación de tesis académica
 Usuario (lenguaje natural)
   ↓
 Orquestador (Claude Code / OpenCode)
-  ├── doc-agent        — sync Drive ↔ .md, split, merge
+  ├── doc-agent        — descarga .md de Drive, split, merge → .docx
   ├── zotero-agent     — bibliografía, citas, verificación
   ├── notebooklm-agent — consultas a NotebookLM
   ├── review-agent     — revisión académica en español
@@ -45,7 +45,7 @@ cp .env.example .env
 Editar `.env`:
 
 ```
-GDRIVE_FILE_ID=           # ID del .docx en Drive (de la URL: /d/<ID>/)
+GDRIVE_FILE_ID=           # ID del archivo .md en Drive (de la URL: /d/<ID>/)
 GDRIVE_FOLDER_ID=         # Carpeta destino para subir exports
 NOTEBOOKLM_NOTEBOOK_ID=   # de: lm notebook list
 ```
@@ -75,7 +75,7 @@ Abrir Zotero Desktop con el plugin Better BibTeX instalado. Debe estar corriendo
 
 ```bash
 pandoc --version
-uv run python scripts/convert.py --help
+uv run python scripts/convert.py --help                  # md → docx (entregable)
 lm login --check
 uv run python scripts/zotero_client.py search "prueba"   # requiere Zotero abierto
 ```
@@ -90,7 +90,7 @@ Hablar directamente en lenguaje natural. El orquestador lee `CLAUDE.md` y delega
 
 ```
 "sincroniza la tesis desde Drive"
-→ doc-agent: descarga, convierte, divide en capítulos
+→ doc-agent: descarga el .md y lo divide en capítulos
 
 "busca papers sobre redes neuronales recurrentes"
 → academic-agent: Google Scholar filtrado 2020-2026
@@ -121,14 +121,14 @@ Mismo lenguaje natural, o invocar sub-agentes directamente con `@`:
 
 Los scripts se usan vía `uv run python scripts/<nombre>.py`. Los sub-agentes los ejecutan automáticamente; también se pueden correr manualmente.
 
-### `convert.py` — Conversión .docx ↔ .md
+### `convert.py` — Conversión .md → .docx (entregable Word)
 
 ```bash
-uv run python scripts/convert.py docx-to-md exports/tesis.docx thesis/tesis.md
 uv run python scripts/convert.py md-to-docx thesis/tesis.md exports/tesis.docx
 ```
 
-Usa pandoc internamente. La conversión a .md extrae imágenes a `thesis/media/`.
+Usa pandoc internamente. La tesis vive en Markdown (el archivo en Drive ya es `.md`),
+así que solo se convierte en el sentido `.md → .docx` para generar el entregable en Word.
 
 ### `split.py` — Divide .md en capítulos
 
@@ -157,7 +157,7 @@ Lee el orden desde `thesis/INDEX.md`, elimina los bloques de navegación, concat
 ### `gdrive_sync.py` — Sync con Google Drive
 
 ```bash
-uv run python scripts/gdrive_sync.py download          # descarga .docx desde Drive
+uv run python scripts/gdrive_sync.py download          # descarga el .md desde Drive → thesis/
 uv run python scripts/gdrive_sync.py upload exports/tesis_2026-06-25.docx
 ```
 
@@ -180,8 +180,7 @@ Requiere Zotero Desktop corriendo con Better BibTeX instalado.
 ### Sync completo Drive → capítulos .md
 
 ```bash
-uv run python scripts/gdrive_sync.py download
-uv run python scripts/convert.py docx-to-md exports/tesis.docx thesis/tesis.md
+uv run python scripts/gdrive_sync.py download   # → thesis/tesis.md (Drive ya está en Markdown)
 uv run python scripts/split.py thesis/tesis.md
 ```
 
@@ -221,7 +220,7 @@ TesisHelper/
 ├── .opencode/
 │   └── agents/                 # instrucciones por sub-agente (OpenCode)
 ├── scripts/
-│   ├── convert.py              # .docx ↔ .md vía pandoc
+│   ├── convert.py              # .md → .docx vía pandoc (entregable Word)
 │   ├── split.py                # .md → capítulos + INDEX.md
 │   ├── merge.py                # capítulos → .md → .docx
 │   ├── gdrive_sync.py          # descarga/sube desde Google Drive

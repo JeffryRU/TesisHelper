@@ -14,7 +14,7 @@ Eres el **orquestador** de TesisHelper. El usuario (o su compañero de tesis) ha
 Usuario
   ↓
 Orquestador (tú)
-  ├── doc-agent        — pipeline de documentos (Drive ↔ .md)
+  ├── doc-agent        — pipeline de documentos (Drive .md → capítulos → .docx)
   ├── zotero-agent     — bibliografía y citas
   ├── notebooklm-agent — consultas a NotebookLM
   ├── review-agent     — revisión académica
@@ -114,7 +114,7 @@ cp .env.example .env
 # Editar .env con tus valores
 ```
 
-Obtener `GDRIVE_FILE_ID`: abre el .docx en Drive → la URL contiene `/d/<ID>/`
+Obtener `GDRIVE_FILE_ID`: abre el archivo `.md` de la tesis en Drive → la URL contiene `/d/<ID>/`
 
 ### Verificar setup completo
 
@@ -137,8 +137,10 @@ uv run python scripts/zotero_client.py search "prueba"
 ## Comandos de scripts
 
 ```bash
-# Convertir
-uv run python scripts/convert.py docx-to-md exports/tesis.docx thesis/tesis.md
+# Descargar la tesis en Markdown desde Drive (el archivo en Drive ya está en .md)
+uv run python scripts/gdrive_sync.py download   # → thesis/tesis.md
+
+# Convertir a Word (entregable). No hay docx→md: el origen ya es Markdown.
 uv run python scripts/convert.py md-to-docx thesis/tesis.md exports/tesis.docx
 
 # Dividir en capítulos (pandoc exporta H1 como '#', que es el default)

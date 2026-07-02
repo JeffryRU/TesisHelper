@@ -1,4 +1,4 @@
-"""Sync thesis .docx with Google Drive."""
+"""Sync thesis Markdown with Google Drive."""
 import argparse
 import os
 import sys
@@ -17,6 +17,7 @@ SCOPES = ["https://www.googleapis.com/auth/drive"]
 CREDS_FILE = "credentials.json"
 TOKEN_FILE = "token.json"
 EXPORTS_DIR = Path("exports")
+THESIS_DIR = Path("thesis")
 
 
 def get_service():
@@ -50,16 +51,14 @@ def download(file_id: str | None = None, dest: str | None = None) -> str:
     name = meta["name"]
     mime = meta["mimeType"]
 
-    EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    output = Path(dest) if dest else EXPORTS_DIR / (Path(name).stem + ".docx")
+    output = Path(dest) if dest else THESIS_DIR / (Path(name).stem + ".md")
+    output.parent.mkdir(parents=True, exist_ok=True)
 
     if "google-apps.document" in mime:
-        # Export Google Doc as .docx
-        request = service.files().export_media(
-            fileId=file_id,
-            mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        )
+        # Google Doc → exportar como Markdown
+        request = service.files().export_media(fileId=file_id, mimeType="text/markdown")
     else:
+        # Archivo ya en Markdown en Drive → descargar tal cual
         request = service.files().get_media(fileId=file_id)
 
     with open(output, "wb") as f:
@@ -110,7 +109,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Sync thesis with Google Drive")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    dl = sub.add_parser("download", help="Download thesis .docx from Drive")
+    dl = sub.add_parser("download", help="Download thesis Markdown from Drive")
     dl.add_argument("--file-id", help="Google Drive file ID (overrides .env)")
     dl.add_argument("--dest", help="Destination path")
 

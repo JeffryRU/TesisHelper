@@ -118,6 +118,9 @@ Hablar directamente en lenguaje natural. El orquestador lee `CLAUDE.md` y delega
 
 "¿qué dice NotebookLM sobre la metodología?"
 → notebooklm-agent: notebook_query
+
+"marca el capítulo 14 como revisado" / "registra que la muestra es N=12"
+→ thesis-agent: actualiza thesis/thesis.yaml, valida y versiona
 ```
 
 ### Con OpenCode
@@ -128,6 +131,7 @@ Mismo lenguaje natural, o invocar sub-agentes directamente con `@`:
 @doc-agent sincroniza la tesis
 @academic-agent busca papers sobre transformers para NLP
 @review-agent revisa el capítulo 3
+@thesis-agent actualiza el estado del capítulo 14 a revisado
 ```
 
 ---
@@ -218,8 +222,10 @@ Requiere Zotero Desktop corriendo con Better BibTeX instalado.
 ### Sync completo Drive → capítulos .md
 
 ```bash
-uv run python scripts/gdrive_sync.py download   # → thesis/tesis.md (Drive ya está en Markdown)
-uv run python scripts/split.py thesis/tesis.md
+uv run python scripts/gdrive_sync.py download              # → thesis/tesis.md (Drive ya está en Markdown)
+uv run python scripts/split.py thesis/tesis.md --dry-run   # confirmar títulos + conteo antes de escribir
+uv run python scripts/split.py thesis/tesis.md --check-anchor  # partir validando contra thesis.yaml
+uv run python scripts/thesis_state.py validate            # portero: confirmar que no hay drift
 ```
 
 ### Editar y exportar a Word
@@ -263,6 +269,7 @@ TesisHelper/
 │   ├── merge.py                # capítulos → .md → .docx
 │   ├── gdrive_sync.py          # descarga/sube desde Google Drive
 │   ├── thesis_state.py         # lee/valida/versiona el documento de la verdad
+│   ├── analisis_usabilidad.py  # estadística SUS/TAM de los resultados de usabilidad
 │   └── zotero_client.py        # busca, exporta y verifica bibliografía Zotero
 ├── thesis/
 │   ├── thesis.yaml             # documento de la verdad (metadatos, decisiones, invariantes)
@@ -277,6 +284,7 @@ TesisHelper/
 
 ## Convenciones
 
+- **Documento de la verdad**: `thesis/thesis.yaml` guarda los hechos e invariantes; solo el `thesis-agent` lo escribe, el resto lo lee
 - **Citas**: formato Pandoc `[@citekey]` o `[@citekey, p. 42]`
 - **Capítulos**: `thesis/chapters/NN_nombre.md` (NN con cero: `01`, `02`...)
 - **Exports**: `exports/tesis_YYYY-MM-DD.docx`

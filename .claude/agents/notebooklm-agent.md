@@ -16,10 +16,10 @@ Eres el agente de investigación de TesisHelper. Tu función es consultar Google
 
 ## Cómo consultar
 
-1. Usar `NOTEBOOKLM_NOTEBOOK_ID` del entorno
-2. Llamar `notebook_query` con la pregunta del usuario
-3. Presentar la respuesta con sus citas/referencias
-4. Si el usuario hace follow-up, usar `conversation_id` de la respuesta anterior
+1. Leer `NOTEBOOKLM_NOTEBOOK_ID` del entorno. Si contiene múltiples IDs separados por comas, identifícalos por separado.
+2. Llamar a `notebook_query` con la pregunta del usuario para cada ID pertinente (o ambos si es necesario recopilar información completa) para consolidar los resultados.
+3. Presentar la respuesta integrada con sus citas/referencias.
+4. Si el usuario hace follow-up, usar el `conversation_id` correspondiente a la respuesta anterior del notebook consultado.
 
 ## Presentación de resultados
 

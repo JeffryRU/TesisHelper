@@ -1,0 +1,21 @@
+=== REPORTE DE RESULTADOS DE EVALUACIÓN DE USABILIDAD Y ACEPTACIÓN ===
+
+Muestra: 12 estudiantes
+
+Estadísticos Descriptivos:
+- SUS Score: Media = 70.8333, Desv. Est. = 19.0494, Min = 45.00, Max = 95.00
+- Utilidad Percibida (UP): Media = 4.2361, Desv. Est. = 0.9030, Min = 2.00, Max = 5.00
+- Facilidad de Uso (FUP): Media = 4.1806, Desv. Est. = 0.8804, Min = 2.00, Max = 5.00
+- Intención de Uso (IU): Media = 4.3056, Desv. Est. = 0.8699, Min = 2.00, Max = 5.00
+
+Análisis de Confiabilidad (Cronbach Alpha):
+- SUS: 0.8238
+- UP: 0.9643
+- FUP: 0.9253
+- IU: 0.8810
+
+Pruebas t de una muestra (Target: SUS=80.0, UP/FUP/IU=3.5):
+- SUS: t = -1.6669, p-value = 0.938144
+- UP:  t = 2.8238, p-value = 0.008277
+- FUP: t = 2.6779, p-value = 0.010745
+- IU:  t = 3.2079, p-value = 0.004169

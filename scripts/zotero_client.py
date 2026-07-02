@@ -17,8 +17,12 @@ BIB_PATH = Path("references/bibliography.bib")
 
 
 def _local_request(path: str, params: dict | None = None) -> dict | list:
+    headers = {}
+    api_key = os.getenv("ZOTERO_API_KEY")
+    if api_key:
+        headers["Zotero-API-Key"] = api_key
     try:
-        r = requests.get(f"{LOCAL_API}{path}", params=params, timeout=5)
+        r = requests.get(f"{LOCAL_API}{path}", params=params, headers=headers, timeout=5)
         r.raise_for_status()
         return r.json()
     except requests.ConnectionError:

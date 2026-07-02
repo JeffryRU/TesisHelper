@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "date": "2026-07-02",
+    "action": "review",
+    "agent": "review-agent",
+    "summary": "Procesamiento de resultados de usabilidad (SUS y TAM) y redacción del desarrollo del OE2 en el Capítulo 14, así como correcciones del Anexo 1 (I-1 y I-5)"
+  },
+  {
+    "date": "2026-07-02",
+    "action": "review",
+    "agent": "review-agent",
+    "summary": "Creación del script scripts/analisis_usabilidad.py, actualización de resultados para muestra completa N=12 en Cap. 14, y ajuste de estándares metodológicos en Cap. 13"
+  },
+  {
+    "date": "2026-07-02",
+    "action": "review",
+    "agent": "doc-agent",
+    "summary": "Exportación de las correcciones metodológicas, resultados de usabilidad N=12 e instrumentos depurados a exports/correcciones_usabilidad.docx"
+  },
+  {
+    "date": "2026-07-02",
+    "action": "review",
+    "agent": "review-agent",
+    "summary": "Reconstrucción completa de las tablas de operacionalización y matriz de consistencia truncadas en el Cap. 12 desde el docx original, y actualización del reporte en Word"
+  }
+]

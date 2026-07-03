@@ -89,6 +89,29 @@ def export_bib(output: str | None = None) -> None:
     print(f"Exportado: {output_path} ({count} entradas)")
 
 
+CITEKEY_CHARS_RE = re.compile(r"^[A-Za-z0-9_:.\-]+$")
+CITATION_BRACKET_RE = re.compile(r"\[(@[^\]]*)\]")
+
+
+def _extract_citekeys(text: str) -> list[str]:
+    """Extrae TODOS los tokens `@citekey` dentro de `[...]`, incluso con
+    sintaxis rota, para poder reportarlos (el regex anterior los ignoraba
+    en silencio: perdía el segundo citekey en `[@a; @b]` y no detectaba
+    `[@]` ni `[@clave con espacios]` como problema)."""
+    keys = []
+    for bracket in CITATION_BRACKET_RE.finditer(text):
+        for part in bracket.group(1).split(";"):
+            part = part.strip()
+            if not part.startswith("@"):
+                continue
+            # el citekey termina en la primera COMA (lo siguiente es un
+            # locator, p. ej. ", p. 42"); un espacio suelto sin coma antes
+            # es sintaxis rota y debe quedar en el token para poder marcarlo.
+            token = part[1:].split(",", 1)[0]
+            keys.append(token)
+    return keys
+
+
 def verify(directory: str = "thesis/chapters") -> list[str]:
     """Find [@citekey] citations in .md files that are not in bibliography.bib."""
     if not BIB_PATH.exists():
@@ -104,19 +127,33 @@ def verify(directory: str = "thesis/chapters") -> list[str]:
         sys.exit(1)
 
     missing: list[str] = []
+    malformed: list[str] = []
     for md_file in sorted(md_dir.glob("*.md")):
         text = md_file.read_text(encoding="utf-8")
-        cited_keys = re.findall(r"\[@(\S+?)[\];,]", text)
-        for key in cited_keys:
-            if key not in bib_keys:
+        for key in _extract_citekeys(text):
+            if not CITEKEY_CHARS_RE.match(key):
+                malformed.append(f"{md_file.name}: [@{key}] — formato de citekey inválido")
+            elif key not in bib_keys:
                 missing.append(f"{md_file.name}: [@{key}]")
 
+    if malformed:
+        print(f"\n{len(malformed)} citekey(s) con formato inválido:")
+        for m in malformed:
+            print(f"  {m}")
     if missing:
         print(f"\n{len(missing)} citas no encontradas en bibliography.bib:")
         for m in missing:
             print(f"  {m}")
-    else:
+    if not malformed and not missing:
         print("Todas las citas verificadas — ninguna faltante.")
+
+    if malformed:
+        print(
+            "\nAbortado: hay citekeys con formato inválido. Corrige la sintaxis [@citekey] antes de continuar.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     return missing
 
 

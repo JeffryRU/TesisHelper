@@ -158,6 +158,21 @@ Mismo lenguaje natural, o invocar sub-agentes directamente con `@`:
 @thesis-agent actualiza el estado del capítulo 14 a revisado
 ```
 
+### Con otros IDEs agénticos (Antigravity, Cursor, Windsurf...)
+
+`AGENTS.md` en la raíz es el estándar cruzado de herramientas que estos IDEs leen como
+instrucciones del repo — a diferencia de `CLAUDE.md`/`opencode.json`, es autocontenido y
+no usa sintaxis específica de una herramienta (nada de `Agent()` ni `@agente`): describe
+la tabla de routing y pide leer `.claude/agents/<rol>.md` para los detalles de cada rol y
+actuar en consecuencia. Cualquier herramienta con lectura de archivos + bash/edit puede
+seguirlo.
+
+No se documentan aquí convenciones específicas de Antigravity (p. ej. `.agent/rules/`,
+`.agent/skills/`, `.agent/workflows/`) porque no pudimos confirmar contra la
+documentación oficial si el directorio es `.agent/` o `.agents/` (fuentes de terceros
+discrepan); si quieres esa capa de integración nativa, confírmalo en tu instalación local
+de Antigravity antes de crear esos archivos.
+
 ---
 
 ## Scripts
@@ -293,7 +308,7 @@ uv run python scripts/zotero_client.py verify --dir thesis/chapters  # confirmar
 ```
 TesisHelper/
 ├── CLAUDE.md                   # instrucciones del orquestador (Claude Code)
-├── AGENTS.md                   # instrucciones del orquestador (OpenCode)
+├── AGENTS.md                   # instrucciones autocontenidas del orquestador (Antigravity, OpenCode, Cursor, Windsurf...)
 ├── opencode.json               # config OpenCode: agentes, MCP, permisos
 ├── pyproject.toml              # dependencias Python (uv)
 ├── uv.lock                     # lock file

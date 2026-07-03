@@ -32,6 +32,30 @@ sobre los mismos hechos** en vez de reinventarlos:
 
 El orquestador recibe mensajes en lenguaje natural, identifica la intención y delega al sub-agente correcto. Los sub-agentes no interactúan entre sí directamente — todo pasa por el orquestador.
 
+### Sin modelo fijado
+
+Los agentes de OpenCode NO fijan `model:` en su frontmatter — heredan el modelo que el
+usuario tenga configurado en su sesión. La lógica que garantiza exactitud (validación de
+`thesis_state.py`, verificación de `merge.py`, contratos de `zotero_client.py`, tests)
+vive en scripts deterministas, no en el prompt, así que el harness es igual de confiable
+sin importar qué LLM lo opere.
+
+### Tests y hook de arranque
+
+`tests/test_split_merge.py` (pytest) verifica que `split.py` ignore `#` dentro de bloques
+de código, que la partición reconstruya el original sin pérdida, que el cruce con el
+ancla detecte drift, y que `split → merge` no pierda ni duplique secciones. Es la red de
+seguridad independiente del modelo: si un cambio rompe el pipeline, esto falla sin
+importar qué agente/LLM lo causó.
+
+```bash
+uv run pytest tests/ -v
+```
+
+En Claude Code on the web, `.claude/hooks/session-start.sh` corre automáticamente al
+iniciar una sesión: instala `pandoc` si falta, sincroniza dependencias (`uv sync`) y
+ejecuta esta suite como chequeo rápido de salud del pipeline.
+
 ## Requisitos
 
 | Herramienta | Instalación |
@@ -181,9 +205,12 @@ Cada capítulo tiene links de navegación (`← anterior | INDEX | siguiente →
 
 ```bash
 uv run python scripts/merge.py
+uv run python scripts/merge.py --verify-only exports/tesis_2026-07-02.docx   # re-verifica sin fusionar
 ```
 
 Lee el orden desde `thesis/INDEX.md`, elimina los bloques de navegación, concatena todos los capítulos y exporta `exports/tesis_YYYY-MM-DD.docx` vía pandoc.
+
+**Verificación automática** (no opcional): tras generar el `.docx`, confirma que existe, pesa más de 0 bytes y tiene tantos encabezados de nivel 1 como capítulos declarados en `INDEX.md`. Si algo no cuadra, `merge.py` falla (`exit 1`) en vez de reportar éxito.
 
 ### `gdrive_sync.py` — Sync con Google Drive
 
@@ -202,8 +229,10 @@ uv run python scripts/thesis_state.py validate    # estructura + drift vs chapte
 uv run python scripts/thesis_state.py bump --summary "..."   # sube version + CHANGELOG (thesis-agent)
 ```
 
-Lee/valida `thesis/thesis.yaml`. `validate` es determinista (no depende de ningún LLM):
-verifica campos obligatorios y que los capítulos declarados coincidan con `thesis/chapters/`.
+Lee/valida `thesis/thesis.yaml`. `validate` es determinista (no depende de ningún LLM) y
+comprueba: campos obligatorios, que los capítulos declarados coincidan con
+`thesis/chapters/`, que la numeración `NN_` sea correcta y secuencial (1..N sin
+huecos/duplicados), y que `thesis/INDEX.md` (si existe) referencie cada capítulo.
 
 ### `zotero_client.py` — Gestión de bibliografía
 
@@ -213,7 +242,19 @@ uv run python scripts/zotero_client.py export-bib                        # → r
 uv run python scripts/zotero_client.py verify --dir thesis/chapters      # citas sin entrada en .bib
 ```
 
-Requiere Zotero Desktop corriendo con Better BibTeX instalado.
+Requiere Zotero Desktop corriendo con Better BibTeX instalado. `verify` valida también el
+**formato** de cada citekey (no solo si existe en el `.bib`): una cita mal formada como
+`[@clave rota]` o `[@]` aborta (`exit 1`) en vez de ser ignorada en silencio.
+
+### `log_change.py` — Registrar en CHANGELOG.json
+
+```bash
+uv run python scripts/log_change.py --action sync --agent doc-agent --summary "Sync de tesis desde Drive"
+```
+
+Genera la entrada del CHANGELOG a partir de `git diff` real (archivos modificados + no
+rastreados), no de lo que el agente narre. Si no hay cambios reales en el repo, falla en
+vez de escribir una entrada vacía — sirve de red contra reportes sin respaldo.
 
 ---
 
@@ -269,6 +310,7 @@ TesisHelper/
 │   ├── merge.py                # capítulos → .md → .docx
 │   ├── gdrive_sync.py          # descarga/sube desde Google Drive
 │   ├── thesis_state.py         # lee/valida/versiona el documento de la verdad
+│   ├── log_change.py           # registra CHANGELOG.json desde el git diff real
 │   ├── analisis_usabilidad.py  # estadística SUS/TAM de los resultados de usabilidad
 │   └── zotero_client.py        # busca, exporta y verifica bibliografía Zotero
 ├── thesis/

@@ -12,6 +12,7 @@ Comandos:
 """
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -20,6 +21,7 @@ import yaml
 
 THESIS_YAML = Path("thesis/thesis.yaml")
 CHAPTERS_DIR = Path("thesis/chapters")
+INDEX_PATH = Path("thesis/INDEX.md")
 CHANGELOG = Path("CHANGELOG.json")
 
 # Campos obligatorios de nivel superior y su tipo esperado.
@@ -86,7 +88,36 @@ def validate(data: dict | None = None) -> list[str]:
         for f in sorted(sobran):
             errors.append(f"Capítulo en {CHAPTERS_DIR}/ no registrado en el ancla: {f}")
 
-    # 3. Coherencia interna: 1 objetivo específico por pregunta específica (si existen ambos)
+    # 3. Contrato de archivo: numeración NN_ correcta y secuencial (1..N sin huecos/duplicados)
+    if isinstance(capitulos, list):
+        entries = [c for c in capitulos if isinstance(c, dict) and c.get("archivo")]
+        seen_n: list[int] = []
+        for c in entries:
+            n = c.get("n")
+            archivo = c.get("archivo", "")
+            if not isinstance(n, int):
+                errors.append(f"Capítulo '{archivo}' sin campo 'n' entero.")
+                continue
+            expected_prefix = f"{n:02d}_"
+            if not archivo.startswith(expected_prefix):
+                errors.append(f"'{archivo}' debería empezar con '{expected_prefix}' (numeración NN_ con cero, según n={n}).")
+            if not archivo.endswith(".md"):
+                errors.append(f"'{archivo}' debería terminar en .md.")
+            seen_n.append(n)
+        if seen_n and sorted(seen_n) != list(range(1, len(seen_n) + 1)):
+            errors.append(f"Numeración de capítulos no es secuencial 1..N sin huecos/duplicados: {sorted(seen_n)}")
+
+    # 4. Esquema de INDEX.md (si existe): debe listar cada capítulo declarado
+    if INDEX_PATH.exists() and isinstance(capitulos, list):
+        index_text = INDEX_PATH.read_text(encoding="utf-8")
+        if "## Capítulos" not in index_text:
+            errors.append(f"{INDEX_PATH} no tiene la sección '## Capítulos'.")
+        for c in capitulos:
+            archivo = c.get("archivo") if isinstance(c, dict) else None
+            if archivo and f"chapters/{archivo})" not in index_text:
+                errors.append(f"{INDEX_PATH} no referencia el capítulo '{archivo}'.")
+
+    # 5. Coherencia interna: 1 objetivo específico por pregunta específica (si existen ambos)
     pe = data.get("preguntas_especificas")
     oe = data.get("objetivos_especificos")
     if isinstance(pe, dict) and isinstance(oe, dict) and len(pe) != len(oe):
@@ -140,7 +171,6 @@ def cmd_bump(summary: str, agent: str) -> None:
 
     text = THESIS_YAML.read_text(encoding="utf-8")
     # Reemplazo puntual de las líneas `version:` y `updated:` (preserva comentarios/orden)
-    import re
     text = re.sub(r"(?m)^version:\s*\d+\s*$", f"version: {new_version}", text, count=1)
     text = re.sub(r'(?m)^updated:\s*.*$', f'updated: "{today}"', text, count=1)
     THESIS_YAML.write_text(text, encoding="utf-8")

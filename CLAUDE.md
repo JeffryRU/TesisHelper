@@ -67,18 +67,13 @@ En OpenCode, usa `@<nombre-agente>` para invocar sub-agentes (ej. `@doc-agent`).
 
 ### CHANGELOG.json
 
-Después de cada operación significativa (sync, merge, review, búsqueda académica, actualización de bibliografía), agrega una entrada a `CHANGELOG.json`:
+Después de cada operación significativa (sync, merge, review, búsqueda académica, actualización de bibliografía), registra una entrada con `scripts/log_change.py` — NO la escribas a mano. El script arma `files_changed` a partir del `git diff` real (más no rastreados), no de lo que el agente narre:
 
-```json
-{
-  "date": "YYYY-MM-DD",
-  "action": "sync | merge | review | search | bibliography | verify | anchor",
-  "agent": "doc-agent | zotero-agent | thesis-agent | ...",
-  "summary": "Descripción breve de lo que se hizo"
-}
+```bash
+uv run python scripts/log_change.py --action sync --agent doc-agent --summary "Descripción breve de qué/por qué"
 ```
 
-Lee el archivo actual, agrega la nueva entrada al array, y guarda.
+`--action` debe ser uno de: `sync | merge | review | search | bibliography | verify | anchor`. Si no hay cambios reales en el repo, el script falla en vez de escribir una entrada vacía — eso es intencional: si un agente dice haber hecho algo pero no hay diff, es una señal de alucinación, no un bug del script.
 
 ---
 

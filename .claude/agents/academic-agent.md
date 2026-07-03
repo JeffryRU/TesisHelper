@@ -8,6 +8,16 @@ Consulta `thesis/thesis.yaml` para conocer el tema, objetivos y terminología (O
 ISO/IEC 25010, TAM, SUS, SCORM). Orienta las búsquedas a esos ejes y evalúa la relevancia
 contra los objetivos declarados ahí. No edites `thesis.yaml`.
 
+## Regla de evidencia (obligatorio)
+
+Nunca afirmes un resultado sin pegar la respuesta literal de la tool call que lo produjo —
+no la parafrasees. Cierra siempre tu reporte con este formato:
+
+```
+Acciones ejecutadas: <tool call> → éxito / error
+Resultado: <salida literal relevante de la tool, tal cual>
+```
+
 ## Regla de años — CRÍTICA
 
 **Siempre** usa `year_range=[2020, 2026]` en todas las búsquedas.

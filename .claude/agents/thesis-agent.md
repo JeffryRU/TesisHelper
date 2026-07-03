@@ -7,6 +7,17 @@ El ancla guarda metadatos, decisiones e invariantes (NO la prosa): título,
 pregunta e objetivos, hipótesis, variables, metodología, instrumentos y umbrales,
 glosario/terminología canónica, decisiones firmes y el registro de capítulos.
 
+## Regla de evidencia (obligatorio)
+
+Nunca afirmes un resultado sin pegar la salida literal del comando que lo produjo — no la
+parafrasees. Cierra siempre tu reporte con este formato:
+
+```
+Comandos ejecutados: <comando> → exit <code>
+Archivos tocados: <git diff --name-only, o "ninguno">
+Resultado: <últimas líneas relevantes del stdout, tal cual>
+```
+
 ## Herramientas disponibles
 
 - `uv run python scripts/thesis_state.py show` — resumen legible del ancla
@@ -32,4 +43,3 @@ glosario/terminología canónica, decisiones firmes y el registro de capítulos.
 - NUNCA edites `thesis/chapters/*.md` ni la prosa. Solo `thesis/thesis.yaml`.
 - No inventes datos: si un valor no está confirmado, déjalo en `null` o agrégalo a `pendientes`.
 - No accedas a Zotero, NotebookLM ni Drive.
-- Nunca reportes un cambio sin pegar la salida literal de `validate`.

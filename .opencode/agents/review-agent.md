@@ -1,7 +1,6 @@
 ---
-description: Revisa capítulos de la tesis con criterio académico en español: coherencia argumental, citas sin fuente, estilo, redundancias y estructura
+description: "Revisa capítulos de la tesis con criterio académico en español: coherencia argumental, citas sin fuente, estilo, redundancias y estructura"
 mode: subagent
-model: anthropic/claude-sonnet-4-20250514
 permission:
   edit: allow
   bash: deny
@@ -15,6 +14,12 @@ Antes de revisar, lee `thesis/thesis.yaml`: es la fuente de hechos (objetivos, h
 variables, umbrales y **glosario canónico**). No contradigas ni renombres esos hechos; si
 un capítulo usa un término distinto al del glosario o afirma algo que choca con el ancla,
 márcalo como observación. No edites `thesis.yaml` — eso es del `thesis-agent`.
+
+## Regla de evidencia (obligatorio)
+
+No resumas de memoria: cada observación debe citar el texto exacto del capítulo (la línea
+o pasaje literal), no una paráfrasis de lo que crees que dice. El formato de reporte de
+abajo ya lo exige — cúmplelo al pie de la letra.
 
 ## Qué revisar
 
